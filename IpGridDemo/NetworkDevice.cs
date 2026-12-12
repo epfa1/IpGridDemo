@@ -1,6 +1,7 @@
 ﻿
 using System.ComponentModel;
 using System.Net;
+using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 
 namespace IpGridDemo
@@ -17,8 +18,13 @@ namespace IpGridDemo
             {
                 if (_ip == value) return;
                 _ip = value;
-                IpSortKey = CreateSortKey(value);
+
+                bool valid = IPAddress.TryParse(value?.Trim(), out var address);
+                IsIpv6 = valid && address!.AddressFamily == AddressFamily.InterNetworkV6;
+                IpSortKey = CreateSortKey(valid ? address : null, value);
+
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(IsIpv6));
                 OnPropertyChanged(nameof(IpSortKey));
             }
         }
@@ -27,17 +33,16 @@ namespace IpGridDemo
         public string Ort { get; set; } = "";
         public int Nr { get; set; }
 
+        /// <summary>true = IPv6-Adresse, false = IPv4 oder ungültig.</summary>
+        public bool IsIpv6 { get; private set; }
+
         /// <summary>
-        /// Sortierschlüssel, damit IPs numerisch statt als Text sortiert werden
-        /// (sonst käme "192.168.1.100" vor "192.168.1.12").
-        /// Wird in der View als SortMemberPath der IP-Spalte verwendet.
+        /// Normalisierter Sortierschlüssel: sortiert IPs numerisch und macht
+        /// unterschiedliche Schreibweisen derselben IPv6-Adresse vergleichbar.
         /// </summary>
         public string IpSortKey { get; private set; } = "";
 
-        /// <summary>
-        /// Nur für die Anzeige: true, wenn die Zeile darüber (in der aktuellen
-        /// Sortierreihenfolge) dieselbe IP hat. Wird vom MainViewModel gesetzt.
-        /// </summary>
+        /// <summary>Nur für die Anzeige: gleiche IP wie die Zeile darüber.</summary>
         public bool IsIpRepeated
         {
             get => _isIpRepeated;
@@ -49,18 +54,14 @@ namespace IpGridDemo
             }
         }
 
-        private static string CreateSortKey(string? ip)
+        private static string CreateSortKey(IPAddress? address, string? raw)
         {
-            if (IPAddress.TryParse(ip?.Trim(), out var address))
-            {
-                byte[] bytes = address.GetAddressBytes();
-                // "1" = IPv4, "2" = IPv6, danach die Bytes als Hex mit fester Länge
-                string prefix = bytes.Length == 4 ? "1" : "2";
-                return prefix + string.Concat(bytes.Select(b => b.ToString("X2")));
-            }
+            if (address == null)
+                return "9" + raw;   // ungültige Einträge ans Ende
 
-            // Ungültige Einträge ans Ende
-            return "9" + ip;
+            byte[] bytes = address.GetAddressBytes();
+            string prefix = bytes.Length == 4 ? "1" : "2";
+            return prefix + string.Concat(bytes.Select(b => b.ToString("X2")));
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

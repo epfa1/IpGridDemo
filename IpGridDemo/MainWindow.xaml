@@ -5,39 +5,55 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:IpGridDemo"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="800" Width="650">
     <Window.DataContext>
         <local:MainViewModel />
     </Window.DataContext>
 
+    <Window.Resources>
+        <!-- Eine Vorlage für beide Tabellen: wird für jedes DeviceListViewModel verwendet -->
+        <DataTemplate DataType="{x:Type local:DeviceListViewModel}">
+            <DataGrid ItemsSource="{Binding DevicesView}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserSortColumns="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="IP"
+                                        Binding="{Binding Ip}"
+                                        SortMemberPath="IpSortKey"
+                                        Width="200">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsIpRepeated}" Value="True">
+                                        <Setter Property="Visibility" Value="Hidden" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <DataGridTextColumn Header="Typ" Binding="{Binding Typ}" Width="*" />
+                    <DataGridTextColumn Header="Ort" Binding="{Binding Ort}" Width="100" />
+                    <DataGridTextColumn Header="Nr." Binding="{Binding Nr}" Width="60" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DataTemplate>
+    </Window.Resources>
+
     <Grid Margin="10">
-        <DataGrid ItemsSource="{Binding DevicesView}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  CanUserSortColumns="True">
-            <DataGrid.Columns>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-                <!-- Angezeigt wird Ip, sortiert wird über IpSortKey (numerisch).
-                     Ausgeblendet wird die IP, wenn IsIpRepeated = true. -->
-                <DataGridTextColumn Header="IP"
-                                    Binding="{Binding Ip}"
-                                    SortMemberPath="IpSortKey"
-                                    Width="130">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style TargetType="TextBlock">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsIpRepeated}" Value="True">
-                                    <Setter Property="Visibility" Value="Hidden" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
+        <GroupBox Grid.Row="0" Header="{Binding Ipv4.Title}">
+            <ContentControl Content="{Binding Ipv4}" />
+        </GroupBox>
 
-                <DataGridTextColumn Header="Typ" Binding="{Binding Typ}" Width="*" />
-                <DataGridTextColumn Header="Ort" Binding="{Binding Ort}" Width="100" />
-                <DataGridTextColumn Header="Nr." Binding="{Binding Nr}" Width="60" />
-            </DataGrid.Columns>
-        </DataGrid>
+        <GroupBox Grid.Row="2" Header="{Binding Ipv6.Title}">
+            <ContentControl Content="{Binding Ipv6}" />
+        </GroupBox>
     </Grid>
 </Window>
