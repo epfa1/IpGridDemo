@@ -8,7 +8,6 @@ namespace IpGridDemo
     /// Sortiert IP-Adressen numerisch statt als Text
     /// (als Text wäre "192.168.1.100" kleiner als "192.168.1.12").
     /// Bei gleicher IP wird nach Nr. sortiert, damit die Reihenfolge stabil bleibt.
-    /// 
     /// </summary>
     public sealed class IpComparer : IComparer
     {
